@@ -1,23 +1,3 @@
-# locals {
-#   vm_configs = flatten([
-#     for file in fileset(var.vm_configs_dir, "*.yaml") : [
-#       yamldecode(templatefile("${var.vm_configs_dir}/${file}", {
-#         http_server_url = var.http_server_url
-#       }))
-#     ]
-#   ])
-# }
-
-# locals {
-#   vm_configs = flatten([
-#     for content in var.vm_definitions : [
-#       yamldecode(templatestring(content, {
-#         http_server_url = var.http_server_url
-#       }))
-#     ]
-#   ])
-# }
-
 locals {
   vm_configs = flatten([
     for content in var.vm_definitions : [
@@ -29,7 +9,7 @@ locals {
 }
 
 module "config" {
-  source     = "../definitions"
+  source     = "git::https://gitlab.com/devops-0x0/tf-module-definitions.git?ref=1.0.0"
   vm_configs = local.vm_configs
 }
 
