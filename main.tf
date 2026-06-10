@@ -1,11 +1,11 @@
-terraform {
-  required_providers {
-    proxmox = {
-      source  = "bpg/proxmox"
-      version = "0.96.0"
-    }
-  }
-}
+# terraform {
+#   required_providers {
+#     proxmox = {
+#       source  = "bpg/proxmox"
+#       version = ">= 0.96"
+#     }
+#   }
+# }
 
 # provider "proxmox" {
 #   endpoint  = var.proxmox_url
