@@ -7,13 +7,13 @@
 #   })
 # }
 
-variable "proxmox_url" {
-  type = string
-}
+# variable "proxmox_url" {
+#   type = string
+# }
 
-variable "api_token" {
-  type = string
-}
+# variable "api_token" {
+#   type = string
+# }
 
 # variable "target_node" {
 #   description = "Proxmox node"
