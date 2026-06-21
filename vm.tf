@@ -49,7 +49,11 @@ resource "proxmox_virtual_environment_vm" "vm" {
     flags   = []
   }
 
-  memory { dedicated = each.value.memory }
+  # memory { dedicated = each.value.memory }
+  memory {
+    dedicated = each.value.memory
+    floating  = each.value.memory
+  }
 
   dynamic "network_device" {
     for_each = each.value.network_devices
