@@ -51,8 +51,8 @@ resource "proxmox_virtual_environment_vm" "vm" {
 
   # memory { dedicated = each.value.memory }
   memory {
-    dedicated = each.value.memory
-    floating  = each.value.memory
+    dedicated = each.value.memory.dedicated
+    floating  = each.value.memory.floating
   }
 
   dynamic "network_device" {
