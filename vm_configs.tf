@@ -9,7 +9,7 @@ locals {
 }
 
 module "config" {
-  source     = "git::https://gitlab.com/devops-0x0/tf-module-definitions.git?ref=main"
+  source     = "git::https://gitlab.com/devops-0x0/tf-module-definitions.git?ref=1.0.0"
   vm_configs = local.vm_configs
 }
 
