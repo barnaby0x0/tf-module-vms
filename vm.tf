@@ -105,19 +105,23 @@ resource "proxmox_virtual_environment_vm" "vm" {
   }
 }
 
-resource "proxmox_virtual_environment_firewall_options" "vm_firewall" {
-  for_each = { for vm in local.configs : vm.id => vm if vm.deploy && vm.firewall_enabled }
+resource "proxmox_virtual_environment_firewall_options" "ct_firewall" {
+  # for_each = { for ct in local.configs : ct.id => ct if ct.deploy && ct.fw_options.enabled }
+  for_each = { for vm in local.configs : vm.id => vm if vm.deploy && vm.fw_options.enabled }
 
-  node_name = each.value.target_node
-  vm_id     = proxmox_virtual_environment_vm.vm[each.key].id
+  node_name    = each.value.target_node
+  container_id = proxmox_virtual_environment_vm.vm[each.key].id
 
-  enabled       = true
-  dhcp          = true
-  input_policy  = "DROP"
-  output_policy = "DROP"
-  log_level_in  = "nolog"
-  ndp           = true
-  ipfilter      = false
+  enabled       = try(each.value.fw_options.enabled)
+  dhcp          = try(each.value.fw_options.dhcp)
+  input_policy  = try(each.value.fw_options.input_policy)
+  output_policy = try(each.value.fw_options.output_policy)
+  log_level_in  = try(each.value.fw_options.log_level_in)
+  log_level_out = try(each.value.fw_options.log_level_out)
+  ndp           = try(each.value.fw_options.ndp)
+  ipfilter      = try(each.value.fw_options.ipfilter)
+  radv          = try(each.value.fw_options.radv)
+  macfilter     = try(each.value.fw_options.macfilter)
 
   depends_on = [
     proxmox_virtual_environment_vm.vm
@@ -125,31 +129,31 @@ resource "proxmox_virtual_environment_firewall_options" "vm_firewall" {
 }
 
 resource "proxmox_virtual_environment_firewall_rules" "inbound" {
-  for_each = { for vm in local.configs : vm.id => vm if vm.deploy && vm.firewall_enabled }
+  # for_each = { for ct in local.configs : ct.id => ct if ct.deploy && ct.fw_options.enabled }
+  for_each = { for vm in local.configs : vm.id => vm if vm.deploy && vm.fw_options.enabled }
   depends_on = [
     proxmox_virtual_environment_vm.vm
   ]
 
-  node_name = each.value.target_node
-  vm_id     = proxmox_virtual_environment_vm.vm[each.key].id
+  node_name    = each.value.target_node
+  container_id = proxmox_virtual_environment_vm.vm[each.key].id
 
   dynamic "rule" {
     for_each = try(each.value.fw_rules, null) == null ? [] : each.value.fw_rules
     content {
-      # security_group = rule.value.security_group
-      comment = rule.value.comment
-      iface   = rule.value.iface
-      type    = rule.value.type
-      action  = rule.value.action
-      # action  = try(rule.value.action, null) == null ? null : rule.value.action
-      enabled = rule.value.enabled
-      dest    = rule.value.dest
-      dport   = rule.value.dport
-      proto   = rule.value.proto
-      log     = rule.value.log
-      source  = rule.value.source
-      sport   = rule.value.sport
-      macro   = rule.value.macro
+      security_group = rule.value.security_group
+      comment        = rule.value.comment
+      iface          = rule.value.iface
+      type           = rule.value.type
+      action         = rule.value.action
+      enabled        = rule.value.enabled
+      dest           = rule.value.dest
+      dport          = rule.value.dport
+      proto          = rule.value.proto
+      log            = rule.value.log
+      source         = rule.value.source
+      sport          = rule.value.sport
+      macro          = rule.value.macro
     }
   }
 
@@ -163,14 +167,88 @@ resource "proxmox_virtual_environment_firewall_rules" "inbound" {
     }
   }
 
-  # rule {
-  #   type    = "in"
-  #   action  = "ACCEPT"
-  #   comment = "Allow HTTP"
-  #   dest    = "192.168.1.5"
-  #   dport   = "80"
-  #   proto   = "tcp"
-  #   log     = "info"
-  # }
-
 }
+
+resource "proxmox_virtual_environment_firewall_alias" "this" {
+  for_each = { for vm in local.configs : vm.id => ct if vm.deploy && vm.fw_alias != null && vm.fw_alias.enabled }
+  # depends_on = [
+  #   proxmox_virtual_environment_vm.vm
+  # ]
+
+  # node_name    = each.value.target_node
+  # container_id = each.value.vm_id
+
+  name    = each.value.hostname
+  cidr    = each.value.fw_alias.cidr
+  #  comment = "Managed by Terraform"
+}
+
+# resource "proxmox_virtual_environment_firewall_options" "vm_firewall" {
+#   for_each = { for vm in local.configs : vm.id => vm if vm.deploy && vm.firewall_enabled }
+
+#   node_name = each.value.target_node
+#   vm_id     = proxmox_virtual_environment_vm.vm[each.key].id
+
+#   enabled       = true
+#   dhcp          = true
+#   input_policy  = "DROP"
+#   output_policy = "DROP"
+#   log_level_in  = "nolog"
+#   ndp           = true
+#   ipfilter      = false
+
+#   depends_on = [
+#     proxmox_virtual_environment_vm.vm
+#   ]
+# }
+
+# resource "proxmox_virtual_environment_firewall_rules" "inbound" {
+#   for_each = { for vm in local.configs : vm.id => vm if vm.deploy && vm.firewall_enabled }
+#   depends_on = [
+#     proxmox_virtual_environment_vm.vm
+#   ]
+
+#   node_name = each.value.target_node
+#   vm_id     = proxmox_virtual_environment_vm.vm[each.key].id
+
+#   dynamic "rule" {
+#     for_each = try(each.value.fw_rules, null) == null ? [] : each.value.fw_rules
+#     content {
+#       # security_group = rule.value.security_group
+#       comment = rule.value.comment
+#       iface   = rule.value.iface
+#       type    = rule.value.type
+#       action  = rule.value.action
+#       # action  = try(rule.value.action, null) == null ? null : rule.value.action
+#       enabled = rule.value.enabled
+#       dest    = rule.value.dest
+#       dport   = rule.value.dport
+#       proto   = rule.value.proto
+#       log     = rule.value.log
+#       source  = rule.value.source
+#       sport   = rule.value.sport
+#       macro   = rule.value.macro
+#     }
+#   }
+
+#   dynamic "rule" {
+#     for_each = try(each.value.secgroups, null) == null ? [] : each.value.secgroups
+#     content {
+#       security_group = rule.value.security_group
+#       comment        = rule.value.comment
+#       iface          = rule.value.iface
+#       enabled        = rule.value.enabled
+#     }
+#   }
+
+#   # rule {
+#   #   type    = "in"
+#   #   action  = "ACCEPT"
+#   #   comment = "Allow HTTP"
+#   #   dest    = "192.168.1.5"
+#   #   dport   = "80"
+#   #   proto   = "tcp"
+#   #   log     = "info"
+#   # }
+
+# }
