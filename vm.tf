@@ -170,7 +170,7 @@ resource "proxmox_virtual_environment_firewall_rules" "inbound" {
 }
 
 resource "proxmox_virtual_environment_firewall_alias" "this" {
-  for_each = { for vm in local.configs : vm.id => ct if vm.deploy && vm.fw_alias != null && vm.fw_alias.enabled }
+  for_each = { for vm in local.configs : vm.id => vm if vm.deploy && vm.fw_alias != null && vm.fw_alias.enabled }
   # depends_on = [
   #   proxmox_virtual_environment_vm.vm
   # ]
