@@ -64,11 +64,11 @@ resource "proxmox_virtual_environment_vm" "vm" {
     }
   }
 
-  lifecycle {
-    ignore_changes = [
-      network_device,
-    ]
-  }
+  # lifecycle {
+  #   ignore_changes = [
+  #     network_device,
+  #   ]
+  # }
 
   scsi_hardware = "virtio-scsi-single"
 
