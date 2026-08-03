@@ -67,6 +67,7 @@ resource "proxmox_virtual_environment_vm" "vm" {
   # lifecycle {
   #   ignore_changes = [
   #     network_device,
+  #     network_device[0].mac_address,
   #   ]
   # }
 
