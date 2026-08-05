@@ -1,5 +1,5 @@
 module "config" {
-  source     = "git::https://gitlab.com/devops-0x0/tf-module-definitions.git?ref=main"
+  source     = "git::https://gitlab.com/devops-0x0/tf-module-definitions.git?ref=yamlutils"
   vm_configs = var.vm_definitions
 }
 
