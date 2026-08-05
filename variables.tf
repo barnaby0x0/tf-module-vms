@@ -6,5 +6,5 @@ variable "http_server_url" {
 
 variable "vm_definitions" {
   description = "A list of yaml files that define a vm."
-  type        = list(string)
+  type        = list(any)
 }
