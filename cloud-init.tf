@@ -11,6 +11,7 @@ resource "proxmox_virtual_environment_file" "cloud_user_config" {
       files    = each.value.files
       cmds     = each.value.cmds
       hostname = coalesce(each.value.hostname, null)
+      dns_servers = each.value.dns_servers
     })
     file_name = "${each.value.hostname}-ci-user.yml"
   }
