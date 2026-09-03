@@ -22,15 +22,6 @@ resource "proxmox_virtual_environment_vm" "vm" {
     }
   }
 
-  dynamic "dns" {
-    for_each = each.value.dns != null ? [each.value.dns] : []
-
-    content {
-      domain  = dns.value.domain
-      servers = dns.value.servers
-    }
-  }
-
   bios = each.value.bios
   dynamic "efi_disk" {
     for_each = each.value.efi_disk != null ? [each.value.efi_disk] : []
