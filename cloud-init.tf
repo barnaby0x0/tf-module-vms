@@ -43,8 +43,8 @@ resource "proxmox_virtual_environment_file" "cloud_meta_config" {
 
   source_raw {
     data = templatefile("${path.module}/${each.value.cloudinit_templates.meta_data}", {
-        instance_id    = sha1(each.value.hostname)
-        local_hostname = each.value.hostname
+      instance_id    = sha1(each.value.hostname)
+      local_hostname = each.value.hostname
       }
     )
 
