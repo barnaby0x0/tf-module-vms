@@ -75,6 +75,7 @@ resource "proxmox_virtual_environment_vm" "vm" {
 
   dynamic "disk" {
     for_each = each.value.disks
+
     content {
       interface    = disk.value.interface
       iothread     = disk.value.iothread
@@ -83,8 +84,9 @@ resource "proxmox_virtual_environment_vm" "vm" {
       discard      = disk.value.discard
 
       dynamic "speed" {
-        for_each = disk_config.value.speed != null ? [disk_config.value.speed] : []
+        for_each = disk.value.speed != null ? [disk.value.speed] : []
         iterator = speed_config
+
         content {
           iops_read            = speed_config.value.iops_read
           iops_read_burstable  = speed_config.value.iops_read_burstable
@@ -96,7 +98,6 @@ resource "proxmox_virtual_environment_vm" "vm" {
           write_burstable      = speed_config.value.write_burstable
         }
       }
-
     }
   }
 
