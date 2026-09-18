@@ -81,6 +81,22 @@ resource "proxmox_virtual_environment_vm" "vm" {
       datastore_id = disk.value.storage
       size         = disk.value.size
       discard      = disk.value.discard
+
+      dynamic "speed" {
+        for_each = disk_config.value.speed != null ? [disk_config.value.speed] : []
+        iterator = speed_config
+        content {
+          iops_read            = speed_config.value.iops_read
+          iops_read_burstable  = speed_config.value.iops_read_burstable
+          iops_write           = speed_config.value.iops_write
+          iops_write_burstable = speed_config.value.iops_write_burstable
+          read                 = speed_config.value.read
+          read_burstable       = speed_config.value.read_burstable
+          write                = speed_config.value.write
+          write_burstable      = speed_config.value.write_burstable
+        }
+      }
+
     }
   }
 
