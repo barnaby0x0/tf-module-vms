@@ -84,8 +84,15 @@ resource "proxmox_virtual_environment_vm" "vm" {
       discard      = disk.value.discard
 
       dynamic "speed" {
-        for_each = disk.value.speed != null ? [disk.value.speed] : []
+
+        for_each = anytrue([
+          for v in values(disk.value.speed != null ? disk.value.speed : {}) :
+          v != null ? v > 0 : false
+        ]) ? [disk.value.speed] : []
         iterator = speed_config
+
+        # for_each = disk.value.speed != null ? [disk.value.speed] : []
+        # iterator = speed_config
 
         content {
           iops_read            = speed_config.value.iops_read
